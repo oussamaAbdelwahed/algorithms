@@ -1,4 +1,4 @@
-type AdjacencyMatrixGraph = Array<Array<number>>;
+import type { AdjacencyMatrixGraph } from "./types.ts";
 
 /**
  * works on a directed graph represented as an adjacency matrix
@@ -46,6 +46,7 @@ const directedGraphHasCycle = (
 
   return undefined;
 };
+// TODO: this version is naive it temrms of complexity (): we can optimize
 
 const graph1 = [
   [0, 0, 0, 1, 0, 0, 0], // 0
