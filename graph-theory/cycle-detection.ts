@@ -8,43 +8,40 @@ type AdjacencyMatrixGraph = Array<Array<number>>;
 const directedGraphHasCycle = (
   graph: AdjacencyMatrixGraph
 ): Array<number> | undefined => {
-  const visitedVertex = new Set<number>();
-  const stack: Array<number> = [];
-
-  // find the starting vertexes (with no incoming edges)
   for (let vertexIndex = 0; vertexIndex < graph.length; vertexIndex++) {
-    stack.push(vertexIndex);
-  }
+    const visitedVertex = new Set<number>();
+    const stack: Array<number> = [vertexIndex];
+    const poppedVertexIndexes: number[] = [];
+    while (stack.length > 0) {
+      const currentVertexIndex = stack.pop() as number;
+      poppedVertexIndexes.push(currentVertexIndex);
+      if (visitedVertex.has(currentVertexIndex)) {
+        // means we found a cycle: Backtrack on poppedVertexIndexes to find the full cycle path
+        console.log("we've found a cycle at vertex:", currentVertexIndex);
 
-  const poppedVertexIndexes: number[] = [];
-  while (stack.length > 0) {
-    const currentVertexIndex = stack.pop() as number;
-    poppedVertexIndexes.push(currentVertexIndex);
-    if (visitedVertex.has(currentVertexIndex)) {
-      // means we found a cycle: Backtrack on poppedVertexIndexes to find the full cycle path
-
-      let pathVertexIndex = poppedVertexIndexes.pop() as number;
-      const cyclePath = [pathVertexIndex];
-      for (let i = poppedVertexIndexes.length - 1; i >= 0; i--) {
-        const ancestorVertexIndex = poppedVertexIndexes[i];
-        if (graph[ancestorVertexIndex][pathVertexIndex] === 1) {
-          cyclePath.unshift(ancestorVertexIndex);
-          pathVertexIndex = ancestorVertexIndex;
-          if (ancestorVertexIndex === cyclePath[cyclePath.length - 1]) {
-            return cyclePath;
+        let pathVertexIndex = poppedVertexIndexes.pop() as number;
+        const cyclePath = [pathVertexIndex];
+        for (let i = poppedVertexIndexes.length - 1; i >= 0; i--) {
+          const ancestorVertexIndex = poppedVertexIndexes[i];
+          if (graph[ancestorVertexIndex][pathVertexIndex] === 1) {
+            cyclePath.unshift(ancestorVertexIndex);
+            pathVertexIndex = ancestorVertexIndex;
+            if (ancestorVertexIndex === cyclePath[cyclePath.length - 1]) {
+              return cyclePath;
+            }
           }
         }
       }
-    }
-    visitedVertex.add(currentVertexIndex);
+      visitedVertex.add(currentVertexIndex);
 
-    // DFS traversal
-    const neighborVertexes = graph[currentVertexIndex!];
-    neighborVertexes.forEach((isConnected, neighborIndex) => {
-      if (isConnected === 1) {
-        stack.push(neighborIndex);
-      }
-    });
+      // DFS traversal
+      const neighborVertexes = graph[currentVertexIndex!];
+      neighborVertexes.forEach((isConnected, neighborIndex) => {
+        if (isConnected === 1) {
+          stack.push(neighborIndex);
+        }
+      });
+    }
   }
 
   return undefined;
@@ -61,7 +58,7 @@ const graph1 = [
 ];
 
 const result1 = directedGraphHasCycle(graph1);
-console.log("**** graph 1 detected cycle ****");
+console.log("**** graph 1 detected cycle is: ****");
 console.log(result1);
 
 const graph2 = [
@@ -73,5 +70,16 @@ const graph2 = [
 ];
 
 const result2 = directedGraphHasCycle(graph2);
-console.log("**** graph 2 detected cycle ****");
+console.log("**** graph 2 detected cycle is: ****");
 console.log(result2);
+
+const falsePositive = [
+  [0, 0, 0, 0],
+  [1, 0, 0, 0],
+  [0, 1, 0, 0],
+  [0, 1, 0, 0],
+];
+
+const result3 = directedGraphHasCycle(falsePositive);
+console.log("**** graph 3 detected cycle is: ****");
+console.log(result3);
